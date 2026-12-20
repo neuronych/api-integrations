@@ -1,0 +1,34 @@
+name: Verify integrations
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  integration-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Verify offline quickstart
+        working-directory: examples/api-quickstart
+        run: python -m unittest -v
+      - name: Build and verify Python SDK
+        run: |
+          python -m pip wheel --wheel-dir "$RUNNER_TEMP/wheels" ./sdk/python
+          python -m pip install --no-index --find-links "$RUNNER_TEMP/wheels" neironych-sdk
+          python -m unittest discover -s sdk/python/tests -v
+      - name: Build and verify TypeScript SDK
+        working-directory: sdk/typescript
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+          npm test
+          npm pack --dry-run --ignore-scripts
+      - name: Check n8n templates
+        run: node --test sdk/n8n/template.test.mjs
