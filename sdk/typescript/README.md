@@ -32,14 +32,14 @@ persist the exact payload and key. If the submit is interrupted or the
 response is ambiguous, never replace that key or silently switch model.
 `SubmissionUnknown` carries the original idempotency key and does not retry.
 `APIError` exposes safe-format error metadata without the raw response body
-or a generated vendor URL. Use bounded polling in your caller, and for large
+or a private result URL. Use bounded polling in your caller, and for large
 results use the authenticated content endpoint with a streaming consumer.
 
 CommonJS, browser use and published npm artifacts are not included in this preview.
 
 ### Text and image JSON endpoints
 
-`chatCompletions`, `createResponse`, `createImage`, and `editImage` use the
+`chatCompletions`, `createResponse`, `createMessage`, `generateContent`, `createImage`, and `editImage` use the
 same explicit persisted idempotency key as video submission. These are
 non-streaming JSON methods; image edits use HTTPS references, not multipart.
 Pick an enabled model supporting the endpoint. These operations can incur charges.
@@ -49,10 +49,10 @@ status checks with bounded backoff and jitter, and respects 429 Retry-After
 within the deadline. The terminal response reports done, failed, or expired.
 After a timeout or cancel, resume with the existing request ID, not a new POST.
 
-`streamChatCompletions` and `streamResponse` yield SSE JSON events as async
+`streamChatCompletions`, `streamResponse` and `streamMessage` yield SSE JSON events as async
 iterators. Cancel with AbortSignal or break out of the loop. Ambiguous failures
 retain the original persisted key and do not send another paid POST.
-`getBalance` and `listMyPricing` return money as the API's decimal strings.
+`listPublicPricing` reads public RUB rates; `getBalance` and `listMyPricing` return account money as the API's decimal strings.
 
 
 `editImageFiles` accepts form strings plus ordered blobs with file names, and
@@ -60,3 +60,5 @@ sends repeated multipart `image[]` parts using one key. `createMediaUpload`
 only requests a signed ticket with JSON metadata. PUT to the ticket URL
 using a separate HTTP client with no API key and redirects disabled. Avoid
 logging the signed URLs.
+
+The [machine-readable catalog](../../data/models.json) includes current model IDs, limits, documented request payloads and tariffs; use the [OpenAPI 3.1 contract](../../openapi/neironych-api.json). Gemini content is JSON only; Messages has a distinct request and response shape.

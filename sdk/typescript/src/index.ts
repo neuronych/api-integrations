@@ -211,6 +211,14 @@ export class Client {
     return this.#generateJson("/v1/responses", "output", payload, key, options);
   }
 
+  async createMessage(payload: GenerationInput, key: string, options: RequestOptions = {}): Promise<GenerationResult<"content">> {
+    return this.#generateJson("/v1/messages", "content", payload, key, options);
+  }
+
+  async generateContent(payload: GenerationInput, key: string, options: RequestOptions = {}): Promise<GenerationResult<"candidates">> {
+    return this.#generateJson("/v1/gemini/generateContent", "candidates", payload, key, options);
+  }
+
   async createImage(payload: GenerationInput, key: string, options: RequestOptions = {}): Promise<GenerationResult<"data">> {
     return this.#generateJson("/v1/images/generations", "data", payload, key, options);
   }
@@ -263,11 +271,12 @@ export class Client {
           if (!data) continue;
           if (data === "[DONE]" && path === "/v1/chat/completions") return;
           const event: unknown = JSON.parse(data);
-          if (!object(event) || event.error || event.type === "response.failed") throw new SubmissionUnknown(key);
+          if (!object(event) || event.error || ["response.failed", "error"].includes(String(event.type))) throw new SubmissionUnknown(key);
           yield event;
           if (path === "/v1/responses" && ["response.completed", "response.incomplete"].includes(String(event.type))) {
             return;
           }
+          if (path === "/v1/messages" && event.type === "message_stop") return;
         }
         if (buffer.length + size > 1_048_576) throw new SubmissionUnknown(key);
       }
@@ -287,12 +296,23 @@ export class Client {
     return this.#streamJson("/v1/responses", payload, key, options);
   }
 
+  streamMessage(payload: GenerationInput, key: string, options: RequestOptions = {}) {
+    return this.#streamJson("/v1/messages", payload, key, options);
+  }
+
   async getBalance(options: RequestOptions = {}): Promise<JsonObject & { balance_rub: string }> {
     const value = await this.#request("/v1/balance", options);
     if (!object(value) || typeof value.balance_rub !== "string") {
       throw new ProtocolError("Unexpected balance response");
     }
     return value as JsonObject & { balance_rub: string };
+  }
+
+  /** Published rates in RUB; use listMyPricing for account-specific rates. */
+  async listPublicPricing(options: RequestOptions = {}): Promise<JsonObject[]> {
+    const value = await this.#request("/api/v1/catalog/pricing", options);
+    if (!Array.isArray(value) || !value.every(object)) throw new ProtocolError("Unexpected pricing response");
+    return value;
   }
 
   async listMyPricing(options: RequestOptions = {}): Promise<JsonObject[]> {

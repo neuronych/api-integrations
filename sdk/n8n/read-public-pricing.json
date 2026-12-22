@@ -1,0 +1,56 @@
+{
+  "name": "Neironych: read public pricing (no generation)",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "676dc126-ee6d-43f7-b1b6-387994969492",
+      "name": "When manually executed",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "https://api.example.invalid/api/v1/catalog/pricing",
+        "options": {
+          "timeout": 10000,
+          "redirect": {
+            "redirect": {
+              "followRedirects": false
+            }
+          }
+        }
+      },
+      "id": "b16639ad-73bd-4e77-b705-1c5069e1b106",
+      "name": "Read public pricing",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        260,
+        0
+      ],
+      "retryOnFail": false
+    }
+  ],
+  "connections": {
+    "When manually executed": {
+      "main": [
+        [
+          {
+            "node": "Read public pricing",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "active": false
+}

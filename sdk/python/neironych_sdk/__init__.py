@@ -117,7 +117,7 @@ def _result(
         body = response.json()
     except ValueError:
         body = None
-    if response_field == "personal-pricing" and isinstance(body, list) and all(isinstance(r, dict) for r in body):
+    if response_field in {"personal-pricing", "public-pricing"} and isinstance(body, list) and all(isinstance(r, dict) for r in body):
         return body
     if isinstance(body, dict):
         if response_field == "upload_url":
@@ -179,9 +179,11 @@ class _Events:
                     self.done = True
                     return
                 value = json.loads(data)
-                if not isinstance(value, dict) or value.get("error") or value.get("type") == "response.failed":
+                if not isinstance(value, dict) or value.get("error") or value.get("type") in ("response.failed", "error"):
                     raise ValueError("stream error")
-                if self.path == "/v1/responses" and value.get("type") in {"response.completed", "response.incomplete"}:
+                if self.path == "/v1/responses" and value.get("type") in ("response.completed", "response.incomplete"):
+                    self.done = True
+                if self.path == "/v1/messages" and value.get("type") == "message_stop":
                     self.done = True
                 yield value
                 if self.done:
@@ -239,6 +241,12 @@ class Client:
     def create_response(self, payload: Mapping[str, object], *, idempotency_key: str) -> dict:
         return self._generate_json("/v1/responses", "output", payload, idempotency_key)
 
+    def create_message(self, payload: Mapping[str, object], *, idempotency_key: str) -> dict:
+        return self._generate_json("/v1/messages", "content", payload, idempotency_key)
+
+    def generate_content(self, payload: Mapping[str, object], *, idempotency_key: str) -> dict:
+        return self._generate_json("/v1/gemini/generateContent", "candidates", payload, idempotency_key)
+
     def create_image(self, payload: Mapping[str, object], *, idempotency_key: str) -> dict:
         return self._generate_json("/v1/images/generations", "data", payload, idempotency_key)
 
@@ -271,8 +279,15 @@ class Client:
     def stream_response(self, payload: Mapping[str, object], *, idempotency_key: str) -> Iterator[dict]:
         return self._stream_json("/v1/responses", payload, idempotency_key)
 
+    def stream_message(self, payload: Mapping[str, object], *, idempotency_key: str) -> Iterator[dict]:
+        return self._stream_json("/v1/messages", payload, idempotency_key)
+
     def get_balance(self) -> dict:
         return self._request("GET", "/v1/balance", response_field="balance_rub")
+
+    def list_public_pricing(self) -> list[dict]:
+        """Published RUB rates, not the account's negotiated rates or a quote."""
+        return self._request("GET", "/api/v1/catalog/pricing", response_field="public-pricing")
 
     def list_my_pricing(self) -> list[dict]:
         return self._request("GET", "/api/v1/catalog/pricing/me", response_field="personal-pricing")
@@ -381,6 +396,12 @@ class AsyncClient:
     async def create_response(self, payload: Mapping[str, object], *, idempotency_key: str) -> dict:
         return await self._generate_json("/v1/responses", "output", payload, idempotency_key)
 
+    async def create_message(self, payload: Mapping[str, object], *, idempotency_key: str) -> dict:
+        return await self._generate_json("/v1/messages", "content", payload, idempotency_key)
+
+    async def generate_content(self, payload: Mapping[str, object], *, idempotency_key: str) -> dict:
+        return await self._generate_json("/v1/gemini/generateContent", "candidates", payload, idempotency_key)
+
     async def create_image(self, payload: Mapping[str, object], *, idempotency_key: str) -> dict:
         return await self._generate_json("/v1/images/generations", "data", payload, idempotency_key)
 
@@ -414,8 +435,15 @@ class AsyncClient:
     def stream_response(self, payload: Mapping[str, object], *, idempotency_key: str) -> AsyncIterator[dict]:
         return self._stream_json("/v1/responses", payload, idempotency_key)
 
+    def stream_message(self, payload: Mapping[str, object], *, idempotency_key: str) -> AsyncIterator[dict]:
+        return self._stream_json("/v1/messages", payload, idempotency_key)
+
     async def get_balance(self) -> dict:
         return await self._request("GET", "/v1/balance", response_field="balance_rub")
+
+    async def list_public_pricing(self) -> list[dict]:
+        """Published RUB rates, not the account's negotiated rates or a quote."""
+        return await self._request("GET", "/api/v1/catalog/pricing", response_field="public-pricing")
 
     async def list_my_pricing(self) -> list[dict]:
         return await self._request("GET", "/api/v1/catalog/pricing/me", response_field="personal-pricing")
