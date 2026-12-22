@@ -1,6 +1,6 @@
 {
   "name": "neironych-sdk",
-  "version": "0.1.0-alpha.1",
+  "version": "0.1.0-alpha.2",
   "description": "Source preview of the Neironych public API client",
   "private": true,
   "type": "module",

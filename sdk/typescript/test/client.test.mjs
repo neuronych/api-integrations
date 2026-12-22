@@ -87,6 +87,8 @@ test("every text and image JSON method uses its own endpoint and caller key", as
   for (const [method, path, field] of [
     ["chatCompletions", "chat/completions", "choices"],
     ["createResponse", "responses", "output"],
+    ["createMessage", "messages", "content"],
+    ["generateContent", "gemini/generateContent", "candidates"],
     ["createImage", "images/generations", "data"],
     ["editImage", "images/edits", "data"],
   ]) {
@@ -203,4 +205,27 @@ test("multipart edits preserve image order and the ticket never contacts storage
   });
   assert.equal(ticket.upload_url, "https://storage.example.invalid/put");
   assert.equal(calls, 2);
+});
+
+
+test("public pricing uses the public path and preserves decimal strings", async () => {
+  const client = mock(async (url, init) => {
+    assert.equal(url, origin + "/api/v1/catalog/pricing");
+    assert.equal(init.method, "GET");
+    assert.equal(new Headers(init.headers).get("Idempotency-Key"), null);
+    return Response.json([{price_rub: "1.20"}]);
+  });
+  assert.deepEqual(await client.listPublicPricing(), [{price_rub: "1.20"}]);
+});
+
+
+test("messages stream terminates on message_stop and preserves the operation key", async () => {
+  const client = mock(async (url, init) => {
+    assert.equal(url, origin + "/v1/messages");
+    assert.equal(init.headers["Idempotency-Key"], "persisted-operation");
+    return new Response('data: {"type":"message_stop"}\n\n', {headers: {"Content-Type": "text/event-stream"}});
+  });
+  const events = [];
+  for await (const event of client.streamMessage({model: "fixture"}, "persisted-operation")) events.push(event);
+  assert.deepEqual(events, [{type: "message_stop"}]);
 });

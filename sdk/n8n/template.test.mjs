@@ -70,3 +70,20 @@ test("video templates submit a persisted key once, then only read an accepted ID
     if (file === "download-video") assert.equal(request.parameters.options.response.response.responseFormat, "file");
   }
 });
+
+
+test("public pricing workflow is manual, uncredentialed and read-only", async () => {
+  const flow = JSON.parse(await readFile(new URL("./read-public-pricing.json", import.meta.url), "utf8"));
+  assert.equal(flow.active, false);
+  const [trigger, request] = flow.nodes;
+  assert.equal(flow.nodes.length, 2);
+  assert.equal(trigger.type, "n8n-nodes-base.manualTrigger");
+  assert.equal(flow.connections[trigger.name].main[0][0].node, request.name);
+  assert.equal(request.parameters.method, "GET");
+  assert.equal(request.parameters.url, "https://api.example.invalid/api/v1/catalog/pricing");
+  assert.equal(request.credentials, undefined);
+  assert.equal(request.parameters.sendBody, undefined);
+  assert.equal(request.parameters.sendHeaders, undefined);
+  assert.equal(request.retryOnFail, false);
+  assert.equal(request.parameters.options.redirect.redirect.followRedirects, false);
+});

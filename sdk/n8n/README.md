@@ -8,7 +8,9 @@ workflow starts inactive, contains no credentials, does not create generations
 and has no automatic trigger, redirect or retry. It deliberately ships with a
 non-routable placeholder instead of a default live target.
 
-This template only reads the catalog. It does not submit text, image or video
+Import `read-public-pricing.json` the same way to read `/api/v1/catalog/pricing` without credentials. Published rates are not account-specific quotes.
+
+These two templates only read public data. It does not submit text, image or video
 jobs, manage credentials, poll, or download generated media. The checked-in
 test verifies the JSON structure and safe defaults, not a full n8n instance
 import or execution.

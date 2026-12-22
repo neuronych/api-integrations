@@ -37,8 +37,8 @@ large videos. `APIError` exposes safe error metadata, not raw response bodies.
 
 ### Text and image JSON endpoints
 
-Both clients expose `chat_completions`, `create_response`, `create_image` and
-`edit_image`. Pass the public API payload and an explicit persisted
+Both clients expose `chat_completions`, `create_response`, `create_message`, `generate_content`,
+`create_image` and `edit_image`. Pass the public API payload and an explicit persisted
 `idempotency_key` to each method, as for video. These are non-streaming JSON
 methods; image edits use HTTPS image references rather than multipart upload.
 Pick an enabled model that supports the exact endpoint. Do not retry an uncertain
@@ -50,13 +50,13 @@ deadline. The same method is awaitable on the asynchronous client. It returns
 the terminal status (including failed/expired). Download only after `done`.
 A timeout ends polling; continue later using the accepted request ID.
 
-Use `stream_chat_completions` and `stream_response` as iterators (async
+Use `stream_chat_completions`, `stream_response` and `stream_message` as iterators (async
 iterators on `AsyncClient`). Close the iterator if you stop early. Missing
 terminal events or transport failures preserve the original operation key
 in `SubmissionUnknown`; the SDK never resends the paid POST.
 
 
-Use `get_balance()` and `list_my_pricing()` for account-specific read-only
+Use `list_public_pricing()` for published RUB rates; use `get_balance()` and `list_my_pricing()` for account-specific read-only
 prices and balance; money values remain decimal strings. For local reference
 images, pass form strings and a list of (filename, bytes, MIME Type) tuples to
 `edit_image_files`. It submits repeated `image[]` parts using one caller key.
@@ -64,3 +64,5 @@ For an upload ticket, `create_media_upload` submits JSON metadata and returns
 the published signed URLs and expiration times. It does not PUT bytes or
 contact the storage host. Use a separate unsigned HTTP client for the exact
 signed PUT, with no Neironych API key and redirects disabled. Never log URLs.
+
+The [machine-readable catalog](../../data/models.json) includes current model IDs, limits, documented request payloads and tariffs; use the [OpenAPI 3.1 contract](../../openapi/neironych-api.json) for client generation. Gemini content is JSON only. The Messages method uses its own request and response shape.

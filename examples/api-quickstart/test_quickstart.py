@@ -58,6 +58,13 @@ class QuickstartTest(unittest.TestCase):
         self.assertFalse(request.has_header("Authorization"))
         self.assertIsNone(request.data)
 
+    def test_machine_readable_catalog_is_consistent_offline(self):
+        root = HERE.resolve().parents[1]
+        cmd = [sys.executable, str(root / "scripts" / "validate.py")]
+        result = subprocess.run(cmd, cwd=root, text=True, capture_output=True, timeout=10, check=False)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("public", (root / "data" / "models.json").read_text())
+
     def test_live_models_refuses_insecure_origin(self):
         result = self.invoke("models")
         self.assertNotEqual(result.returncode, 0)

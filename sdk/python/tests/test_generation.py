@@ -6,6 +6,8 @@ from neironych_sdk import AsyncClient, Client, SubmissionUnknown
 CASES = (
     ("chat_completions", "chat/completions", "choices"),
     ("create_response", "responses", "output"),
+    ("create_message", "messages", "content"),
+    ("generate_content", "gemini/generateContent", "candidates"),
     ("create_image", "images/generations", "data"),
     ("edit_image", "images/edits", "data"),
 )
@@ -108,6 +110,18 @@ class GenerationTest(unittest.IsolatedAsyncioTestCase):
             self.assertEqual(client.get_balance(), {"balance_rub": "10.50"})
             self.assertEqual(client.list_my_pricing(), [{"price_rub": "2.50"}])
 
+    async def test_public_pricing_uses_public_path_and_decimal_strings(self):
+        def handler(request):
+            self.assertEqual(request.method, "GET")
+            self.assertEqual(request.url.path, "/api/v1/catalog/pricing")
+            self.assertNotIn("Idempotency-Key", request.headers)
+            return httpx.Response(200, json=[{"price_rub": "1.20"}])
+        transport = httpx.MockTransport(handler)
+        with Client("https://example.invalid", "fixture-key", transport=transport) as client:
+            self.assertEqual(client.list_public_pricing(), [{"price_rub": "1.20"}])
+        async with AsyncClient("https://example.invalid", "fixture-key", transport=transport) as client:
+            self.assertEqual(await client.list_public_pricing(), [{"price_rub": "1.20"}])
+
     def test_multipart_and_media_ticket_never_forward_credentials_to_storage(self):
         requests = []
 
@@ -139,3 +153,17 @@ class GenerationTest(unittest.IsolatedAsyncioTestCase):
             })
             self.assertEqual(ticket["upload_url"], "https://storage.example.invalid/put")
         self.assertEqual(len(requests), 2)
+
+    async def test_messages_stream_terminal_event_and_key(self):
+        calls = []
+        def handler(request):
+            calls.append(request)
+            self.assertEqual(request.url.path, "/v1/messages")
+            self.assertEqual(request.headers["Idempotency-Key"], "persisted-operation")
+            return httpx.Response(200, headers={"Content-Type": "text/event-stream"}, content=b'data: {"type":"message_stop"}\n\n')
+        transport = httpx.MockTransport(handler)
+        with Client("https://example.invalid", "fixture-key", transport=transport) as client:
+            self.assertEqual(list(client.stream_message({"model": "fixture"}, idempotency_key="persisted-operation")), [{"type": "message_stop"}])
+        async with AsyncClient("https://example.invalid", "fixture-key", transport=transport) as client:
+            self.assertEqual([x async for x in client.stream_message({"model": "fixture"}, idempotency_key="persisted-operation")], [{"type": "message_stop"}])
+        self.assertEqual(len(calls), 2)
