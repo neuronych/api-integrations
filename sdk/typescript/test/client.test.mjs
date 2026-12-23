@@ -229,3 +229,22 @@ test("messages stream terminates on message_stop and preserves the operation key
   for await (const event of client.streamMessage({model: "fixture"}, "persisted-operation")) events.push(event);
   assert.deepEqual(events, [{type: "message_stop"}]);
 });
+
+test("Muse Image 2 image controls are preserved by both generic SDK methods", async () => {
+  const cases = [
+    ["createImage", "images/generations", {model:"muse-image-2",prompt:"Cup",resolution:"1k",aspect_ratio:"1:1",n:4,output_format:"png"}],
+    ["editImage", "images/edits", {model:"muse-image-2",prompt:"Edit cup",size:"2688x1520",images:[{image_url:"https://example.com/cup.png"}],n:2,output_format:"jpeg",response_format:"url"}],
+  ];
+  for (const [method, route, payload] of cases) {
+    let calls = 0;
+    const client = mock(async (input, init) => {
+      calls++;
+      assert.equal(new URL(input).pathname, "/v1/" + route);
+      assert.deepEqual(JSON.parse(init.body), payload);
+      assert.equal(new Headers(init.headers).get("Idempotency-Key"), "fixture-muse-operation");
+      return Response.json({data:[]});
+    });
+    await client[method](payload, "fixture-muse-operation");
+    assert.equal(calls, 1);
+  }
+});

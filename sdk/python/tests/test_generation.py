@@ -1,3 +1,4 @@
+import json
 import unittest
 
 import httpx
@@ -34,6 +35,31 @@ class GenerationTest(unittest.IsolatedAsyncioTestCase):
                 self.assertEqual(await getattr(client, method)(
                     {"model": "fixture"}, idempotency_key="persisted-operation",
                 ), {field: []})
+            self.assertEqual(len(calls), 2)
+
+    async def test_muse_image_controls_pass_through_without_rewriting(self):
+        cases = [
+            ("create_image", "images/generations", {"model": "muse-image-2", "prompt": "Cup",
+                "resolution": "1k", "aspect_ratio": "1:1", "n": 4, "output_format": "png"}),
+            ("edit_image", "images/edits", {"model": "muse-image-2", "prompt": "Edit cup",
+                "size": "2688x1520", "images": [{"image_url": "https://example.com/cup.png"}],
+                "n": 2, "output_format": "jpeg", "response_format": "url"}),
+        ]
+        for method, route, payload in cases:
+            calls = []
+
+            def handler(request):
+                calls.append(request)
+                self.assertEqual(request.url.path, "/v1/" + route)
+                self.assertEqual(json.loads(request.content), payload)
+                self.assertEqual(request.headers["Idempotency-Key"], "fixture-muse-operation")
+                return httpx.Response(200, json={"data": []})
+
+            transport = httpx.MockTransport(handler)
+            with Client("https://example.invalid", "fixture-key", transport=transport) as client:
+                getattr(client, method)(payload, idempotency_key="fixture-muse-operation")
+            async with AsyncClient("https://example.invalid", "fixture-key", transport=transport) as client:
+                await getattr(client, method)(payload, idempotency_key="fixture-muse-operation")
             self.assertEqual(len(calls), 2)
 
     def test_bad_image_response_is_unknown_and_stream_is_not_sent(self):

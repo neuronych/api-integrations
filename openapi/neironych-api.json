@@ -1668,6 +1668,10 @@
               "url",
               "b64_json"
             ]
+          },
+          "output_format": {
+            "type": "string",
+            "description": "Optional model-specific output encoding. Use the model card; not every model accepts this control."
           }
         },
         "required": [
@@ -1727,6 +1731,10 @@
               "url",
               "b64_json"
             ]
+          },
+          "output_format": {
+            "type": "string",
+            "description": "Optional model-specific output encoding. Use the model card; not every model accepts this control."
           }
         },
         "required": [
@@ -1775,6 +1783,10 @@
               "url",
               "b64_json"
             ]
+          },
+          "output_format": {
+            "type": "string",
+            "description": "Optional model-specific output encoding. Use the model card; not every model accepts this control."
           }
         },
         "required": [
