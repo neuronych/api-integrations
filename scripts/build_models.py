@@ -172,14 +172,20 @@ def main():
     parser.add_argument("--check", action="store_true", help="compare live catalog with snapshot, without writing")
     args = parser.parse_args()
     target = ROOT / "data/models.json"
+    from build_prices import artifacts, check_or_write
+
     doc = collect()
     if args.check:
         if comparable(doc) != comparable(json.loads(target.read_text())):
             raise SystemExit("public catalog changed; rebuild and review the diff")
+        check_or_write(ROOT, check=True)
     else:
+        # Validate all derived price content before replacing the catalog.
+        artifacts(ROOT, catalog=doc)
         tmp = target.with_suffix(".json.tmp")
         tmp.write_text(json.dumps(doc, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
         tmp.replace(target)
+        check_or_write(ROOT, check=False, catalog=doc)
     print(f"{len(doc['models'])} public models; {sum(len(m['rates']) for m in doc['models'])} public tariff rows")
 
 

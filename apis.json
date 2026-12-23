@@ -40,6 +40,10 @@
         {
           "type": "Pricing",
           "url": "https://api.xn--e1aikcel5c5a.online/prices"
+        },
+        {
+          "type": "Pricing",
+          "url": "https://raw.githubusercontent.com/neuronych/api-integrations/main/data/prices.csv"
         }
       ]
     },

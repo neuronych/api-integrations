@@ -6,6 +6,7 @@ from pathlib import Path
 import subprocess
 import sys
 from urllib.parse import urlsplit
+from build_prices import check_or_write
 from build_models import ROOT, ORIGIN, PROTOCOLS, MODEL_ID, PRICE, UNITS, safe_example
 
 
@@ -78,6 +79,7 @@ def validate(root: Path = ROOT):
                 require(target.is_relative_to(root.resolve()) and target.is_file(), "missing catalog index target")
             else:
                 require(url.startswith(ORIGIN + "/"), "unexpected catalog link")
+    check_or_write(root, check=True)
     print(f"Validated {len(models)} models, {sum(len(m['rates']) for m in models)} prices, {len(all_operations)} operations and local references")
 
 

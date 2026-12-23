@@ -1,0 +1,7 @@
+{
+  "currency": "USD",
+  "quote_currency": "RUB",
+  "rub_per_usd": "82.7624",
+  "date": "2026-12-23",
+  "source": "https://www.cbr.ru/eng/currency_base/daily/?UniDbQuery.Posted=True&UniDbQuery.To=23.12.2026"
+}
