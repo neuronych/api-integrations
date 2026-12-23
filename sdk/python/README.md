@@ -1,5 +1,7 @@
 # Neironych Python SDK (source preview)
 
+[Official website](https://xn--e1aikcel5c5a.online/) · [Pricing (RUB & USD)](https://github.com/neuronych/api-integrations/blob/main/PRICES.md) · [Live pricing](https://api.xn--e1aikcel5c5a.online/prices?lang=en)
+
 This first slice is not published to PyPI; the distribution name is provisional.
 Python 3.12+; install locally with `python -m pip install .` from this directory.
 `python -m unittest discover -s tests` runs offline against an in-process HTTP mock

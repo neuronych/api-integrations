@@ -1,5 +1,7 @@
 # Neironych TypeScript SDK (source preview)
 
+[Official website](https://xn--e1aikcel5c5a.online/) · [Pricing (RUB & USD)](https://github.com/neuronych/api-integrations/blob/main/PRICES.md) · [Live pricing](https://api.xn--e1aikcel5c5a.online/prices?lang=en)
+
 Node.js 22+ (ES modules); provisional package name, not published. From this
 directory: `npm ci --ignore-scripts`, `npm test`, and `npm pack` to build a
 local tarball. The automated tests mock Fetch and create no live requests.
