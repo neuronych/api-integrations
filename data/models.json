@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "retrieved_at": "2026-12-23T08:40:59+00:00",
+  "retrieved_at": "2026-12-23T09:07:20+00:00",
   "currency": "RUB",
   "pricing_scope": "public rates; account rates may differ",
   "sources": [
@@ -3213,6 +3213,94 @@
           "resolution": "default",
           "billing_unit": "million_tokens",
           "price_rub": "378.99"
+        }
+      ]
+    },
+    {
+      "id": "qwen4-max",
+      "name": "Qwen4-Max",
+      "category": "text",
+      "documentation_url": "https://api.xn--e1aikcel5c5a.online/docs?model=qwen4-max&lang=en",
+      "agent_contract_url": "https://api.xn--e1aikcel5c5a.online/docs?model=qwen4-max&format=agent",
+      "endpoint": "/v1/chat/completions",
+      "limits_ru": [
+        "Контекст, токенов: 1000000",
+        "Максимум входных токенов: 983616",
+        "Максимум выходных токенов: 131072",
+        "Анализ изображений: Да",
+        "Режим рассуждений: switchable"
+      ],
+      "examples": [
+        {
+          "path": "/v1/chat/completions",
+          "body": {
+            "model": "qwen4-max",
+            "messages": [
+              {
+                "role": "user",
+                "content": "Explain a database transaction in two sentences."
+              }
+            ]
+          }
+        },
+        {
+          "path": "/v1/chat/completions",
+          "body": {
+            "model": "qwen4-max",
+            "messages": [
+              {
+                "role": "system",
+                "content": "Respond only as JSON."
+              },
+              {
+                "role": "user",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Describe the image in a JSON object."
+                  },
+                  {
+                    "type": "image_url",
+                    "image_url": {
+                      "url": "https://example.com/reference.jpg"
+                    }
+                  }
+                ]
+              }
+            ],
+            "max_tokens": 512,
+            "stream": false,
+            "enable_thinking": false,
+            "response_format": {
+              "type": "json_object"
+            }
+          }
+        }
+      ],
+      "rates": [
+        {
+          "mode": "cache_write_tokens",
+          "resolution": "default",
+          "billing_unit": "million_tokens",
+          "price_rub": "135.81"
+        },
+        {
+          "mode": "cached_input_tokens",
+          "resolution": "default",
+          "billing_unit": "million_tokens",
+          "price_rub": "5.44"
+        },
+        {
+          "mode": "input_tokens",
+          "resolution": "default",
+          "billing_unit": "million_tokens",
+          "price_rub": "108.65"
+        },
+        {
+          "mode": "output_tokens",
+          "resolution": "default",
+          "billing_unit": "million_tokens",
+          "price_rub": "325.93"
         }
       ]
     },
